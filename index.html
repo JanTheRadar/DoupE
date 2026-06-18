@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DoupĚ - Kostky</title>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #3a2a1e, #120b08);
+    color: #e6d3a3;
+    font-family: "MedievalSharp", cursive;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+h1 {
+    margin-top: 20px;
+    font-size: 42px;
+    color: #d4af37;
+    text-shadow: 0 0 12px rgba(212,175,55,0.25);
+}
+
+.container {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 14px;
+    box-sizing: border-box;
+    background: rgba(0,0,0,0.45);
+    border: 2px solid #5a3a22;
+    border-radius: 12px;
+}
+
+#diceContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+.die {
+    width: clamp(60px, 28vw, 110px);
+    height: clamp(60px, 28vw, 110px);
+    background: linear-gradient(145deg, #f3ead7, #d8cbb0);
+    border: 3px solid #3b2a1d;
+    border-radius: 12px;
+    position: relative;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.3),
+                0 8px 20px rgba(0,0,0,0.5);
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    background: black;
+    border-radius: 50%;
+    position: absolute;
+}
+
+.stats {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.stats div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+input {
+    width: 80px;
+    font-size: 16px;
+    text-align: center;
+    background: #1b120d;
+    border: 1px solid #5a3a22;
+    color: #e6d3a3;
+    border-radius: 6px;
+    padding: 6px;
+}
+
+button {
+    margin-top: 18px;
+    width: min(100%, 320px);
+    padding: 12px 22px;
+    background: linear-gradient(#5a3a22, #3b2416);
+    color: #f5f1e6;
+    font-size: 18px;
+    border: 1px solid #d4af37;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: 0.2s;
+    font-family: "MedievalSharp", cursive;
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(212,175,55,0.4);
+}
+
+#result {
+    margin-top: 20px;
+    font-size: 18px;
+    padding-top: 10px;
+    border-top: 1px solid #5a3a22;
+}
+
+@media (max-width: 600px) {
+h1 {
+    font-size: 30px;
+}
+.container {
+    padding: 10px;
+}
+button {
+    width: 100%;
+    font-size: 16px;
+    padding: 14px;
+}
+input {
+    width: 70px;
+}
+}
+
+@media (max-width: 360px) {
+.die {
+    width: 70px;
+    height: 70px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<h1>DoupĚ</h1>
+
+<div class="container">
+
+<div id="diceContainer">
+<div id="die1" class="die"></div>
+<div id="die2" class="die"></div>
+</div>
+
+<div class="stats">
+<div>
+Dovednost:
+<input id="skill" type="number" value="0">
+</div>
+<div>
+Zbraň:
+<input id="weapon" type="number" value="0">
+</div>
+</div>
+
+<button id="rollBtn">🎲 HODIT KOSTKY</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+const patterns = {
+1: [[50,50]],
+2: [[30,30],[70,70]],
+3: [[30,30],[50,50],[70,70]],
+4: [[30,30],[70,30],[30,70],[70,70]],
+5: [[30,30],[70,30],[50,50],[30,70],[70,70]],
+6: [[30,20],[70,20],[30,50],[70,50],[30,80],[70,80]]
+};
+
+function drawDie(id, value) {
+const die = $(id);
+die.empty();
+patterns[value].forEach(p => {
+$("<div class='dot'></div>").css({
+left: (p[0] - 5) + "px",
+top: (p[1] - 5) + "px"
+}).appendTo(die);
+});
+}
+
+function rollDice() {
+const die1 = Math.floor(Math.random() * 6) + 1;
+const die2 = Math.floor(Math.random() * 6) + 1;
+
+const skill = parseInt($("#skill").val()) || 0;
+const weapon = parseInt($("#weapon").val()) || 0;
+
+const totalDice = die1 + die2;
+const total = totalDice + skill + weapon;
+
+drawDie("#die1", die1);
+drawDie("#die2", die2);
+
+$("#result").html(
+`<b>Kostky:</b> ${die1} + ${die2} = ${totalDice}<br>` +
+`<b>Dovednost:</b> ${skill} | <b>Zbraň:</b> ${weapon}<br>` +
+`<b>Celkem:</b> ${total}`
+);
+}
+
+$("#rollBtn").on("click", rollDice);
+rollDice();
+</script>
+
+</body>
+</html>
